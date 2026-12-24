@@ -1,0 +1,36 @@
+---
+// What I do: the three kinds of project as one table-like band: name, a line, what you get and how long it takes.
+import Title from '../ui/Title.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../content/copy';
+const { style } = Astro.props;
+const s = t.services;
+---
+<section class="sv section" style={style}>
+  <div class="wrap">
+    <Title text={s.title} size="h1" reveal="mask" class="sv__title" />
+    <ol class="sv__list">
+      {s.items.map((it) => (
+        <li class="sv__row" data-m>
+          <h3 class="display display--h2">{it.name}</h3>
+          <p class="sv__text">{it.text}</p>
+          <ul class="sv__gets">{it.gets.map((g) => <li><Icon name="check" size={15} stroke={2.2} />{g}</li>)}</ul>
+          <p class="sv__time tag"><Icon name="clock" size={13} />{it.time}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .sv { background: var(--bg-2); }
+  .sv :global(.sv__title) { margin-bottom: clamp(32px, 4vw, 56px); }
+  .sv__row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr) auto; gap: 16px 32px; align-items: start; padding-block: clamp(24px, 3vw, 36px); border-top: 1px solid var(--line); }
+  .sv__row:last-child { border-bottom: 1px solid var(--line); } /* closes the list, so the band's foot does not read as a hole */
+  .sv__text { color: var(--muted); font-size: clamp(16px, 1.2vw, 18px); max-width: 36ch; }
+  .sv__gets { display: grid; gap: 6px; font-size: 15px; }
+  .sv__gets li { display: flex; align-items: center; gap: 8px; }
+  .sv__gets :global(.icon) { color: var(--accent); flex: none; }
+  .sv__time { gap: 6px; }
+  @media (max-width: 999px) { .sv__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width: 600px) { .sv__row { grid-template-columns: minmax(0, 1fr); } }
+</style>

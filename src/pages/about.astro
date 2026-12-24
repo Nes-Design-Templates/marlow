@@ -1,0 +1,8 @@
+---
+import Page from '../layouts/Page.astro';
+import AboutHero from '../components/sections/AboutHero.astro';
+import Story from '../components/sections/Story.astro';
+import Tools from '../components/sections/Tools.astro';
+import { t } from '../content/copy';
+---
+<Page {...t.meta.about} path="/about"><AboutHero /><Story /><Tools /></Page>

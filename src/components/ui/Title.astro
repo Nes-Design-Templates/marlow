@@ -1,0 +1,12 @@
+---
+// Display title. text: one string or a list of lines; ==words== in the accent colour, *words* muted.
+// reveal: 'words' (word by word out of a blur, via src/scripts/motion.ts), 'mask' (word by word from behind a mask),
+// 'rise' (the whole title) or 'none'.
+import { splitTitle } from '../../lib/format';
+interface Props { text: string | string[]; as?: 'h1' | 'h2' | 'h3' | 'p'; size?: 'hero' | 'h1' | 'h2' | 'h3'; reveal?: 'words' | 'mask' | 'rise' | 'none'; class?: string; id?: string }
+const { text, as: Tag = 'h2', size = 'h2', reveal = 'words', class: cls, id } = Astro.props;
+const lines = Array.isArray(text) ? text : [text];
+---
+<Tag class:list={['display', `display--${size}`, cls]} id={id} data-m={reveal === 'none' ? undefined : reveal === 'rise' ? '' : reveal}>
+  {lines.map((line, n) => <>{n > 0 && <br />}{splitTitle(line).map((p) => (p.em ? <em>{p.text}</em> : p.mark ? <mark>{p.text}</mark> : p.text))}</>)}
+</Tag>

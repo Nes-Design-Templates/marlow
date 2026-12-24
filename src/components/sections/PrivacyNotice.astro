@@ -1,0 +1,21 @@
+---
+// Privacy notice (GDPR / UK GDPR / CCPA). Sample text: have it checked for your business.
+import Title from '../ui/Title.astro';
+import { site } from '../../content/site';
+import { t } from '../../content/copy';
+interface Props { style?: string }
+const { style } = Astro.props;
+const p = t.privacy;
+---
+<section class="pn" style={style}>
+  <article class="prose wrap">
+    <Title text={p.title} as="h1" size="h1" reveal="none" />
+    <p class="label muted">{p.updated}: {p.date}</p>
+    {p.sections.map((s) => <><h2>{s.h}</h2><p>{s.p}{'link' in s && s.link && <> <a href={s.link}>{s.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>.</>}</p></>)}
+    <p class="muted">{site.name} · {site.city} · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+  </article>
+</section>
+<style>
+  .pn { padding-block: calc(var(--head) + clamp(48px, 6vw, 96px)) calc(var(--space) / 2); } /* the footer below brings its own room */
+  .pn .prose { margin-inline: auto; }
+</style>

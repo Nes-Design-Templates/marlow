@@ -1,0 +1,20 @@
+---
+// Structured data for Google and AI search, built from site.ts: a professional service.
+import { site } from '../content/site';
+import { t } from '../content/copy';
+const url = new URL('/', site.url).href;
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${url}#business`,
+  name: site.name,
+  description: t.meta.home.description,
+  url,
+  image: new URL(site.ogImage, site.url).href,
+  email: site.email || undefined,
+  areaServed: site.areaServed,
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: site.country },
+  sameAs: site.social.map((s) => s.href).filter(Boolean),
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />

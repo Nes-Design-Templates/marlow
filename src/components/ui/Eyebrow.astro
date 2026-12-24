@@ -1,0 +1,6 @@
+---
+// A small pill label above a title, with an accent dot.
+interface Props { text: string; class?: string }
+const { text, class: cls } = Astro.props;
+---
+<p class:list={['eyebrow', cls]} data-m>{text}</p>

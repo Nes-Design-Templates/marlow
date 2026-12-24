@@ -1,0 +1,89 @@
+---
+// Work index: the title, one line, then every project as a large name in a list; on hover its picture follows the pointer.
+import Title from '../ui/Title.astro';
+import Media from '../ui/Media.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../content/copy';
+const { style } = Astro.props;
+const w = t.work;
+---
+<section class="wi" style={style} data-work-index>
+  <div class="wrap">
+    <div class="wi__head">
+      <Title text={w.page.title} as="h1" size="hero" reveal="mask" />
+      <p class="lede" data-m>{w.page.text}</p>
+    </div>
+    <ul class="wi__list">
+      {w.items.map((it) => (
+        <li data-m>
+          <a class="wi__row" href={`/work/${it.slug}`} data-wi-row>
+            <span class="wi__name">{it.name}</span>
+            <span class="wi__meta"><span>{it.kind}</span><span class="label">{it.year}</span></span>
+            <span class="wi__go" aria-hidden="true"><Icon name="out" size={22} /></span>
+            <span class="wi__pic"><Media name={it.second} alt={it.secondAlt} ratio="4/3" sizes="(max-width: 760px) 100vw, 480px" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { animate } from 'motion';
+  import { reduced, spring } from '../../scripts/motion';
+
+  // Fine pointers: the hovered row's picture floats beside the pointer (transform only), springing after it.
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  for (const root of document.querySelectorAll<HTMLElement>('[data-work-index]')) {
+    if (!fine.matches) continue;
+    root.classList.add('is-float');
+    for (const row of root.querySelectorAll<HTMLElement>('[data-wi-row]')) {
+      const pic = row.querySelector<HTMLElement>('.wi__pic')!;
+      const move = (e: PointerEvent) => {
+        const r = row.getBoundingClientRect();
+        const x = e.clientX - r.left - pic.offsetWidth / 2, y = e.clientY - r.top - pic.offsetHeight / 2;
+        if (reduced()) { pic.style.transform = `translate(${x}px, ${y}px)`; return; }
+        animate(pic, { x, y }, spring.soft);
+      };
+      row.addEventListener('pointerenter', (e) => { pic.style.transform = `translate(${e.clientX - row.getBoundingClientRect().left - pic.offsetWidth / 2}px, ${e.clientY - row.getBoundingClientRect().top - pic.offsetHeight / 2}px)`; });
+      row.addEventListener('pointermove', move);
+    }
+  }
+</script>
+
+<style>
+  .wi { padding-block: calc(var(--head) + clamp(48px, 7vw, 112px)) var(--space); }
+  .wi__head { display: grid; gap: 22px; margin-bottom: clamp(48px, 6vw, 88px); }
+  .wi__list { border-top: 1px solid var(--line); }
+  .wi__list li { border-bottom: 1px solid var(--line); }
+  .wi__row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px 32px;
+    padding-block: clamp(18px, 2.4vw, 32px); }
+  .wi__name { font: 560 clamp(3rem, 7vw, 7rem)/0.95 var(--display); letter-spacing: -0.045em; transition: color var(--dur-1) var(--ease-out), translate var(--dur-2) var(--ease-out); }
+  .wi__meta { display: grid; justify-items: end; gap: 6px; color: var(--muted); text-align: right; }
+  .wi__go { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--line); border-radius: 50%; transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out); }
+  .wi__row:focus-visible { outline-offset: 6px; }
+  @media (hover: hover) {
+    .wi__row:hover .wi__name, .wi__row:focus-visible .wi__name { color: var(--accent); translate: 12px 0; }
+    .wi__row:hover .wi__go, .wi__row:focus-visible .wi__go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  }
+
+  /* Without a fine pointer: the picture sits in the row as a thumbnail. */
+  .wi__pic { grid-column: 1 / -1; width: min(100%, 480px); }
+  .wi__pic :global(.media) { box-shadow: var(--shadow); }
+
+  /* Fine pointers (script adds .is-float): the picture floats over the list near the pointer. */
+  .is-float .wi__pic { position: absolute; z-index: 2; left: 0; top: 0; width: clamp(260px, 30vw, 400px); pointer-events: none; opacity: 0; scale: 0.9; transition: opacity var(--dur-1) var(--ease-out), scale var(--dur-1) var(--ease-out); }
+  .is-float .wi__row:hover .wi__pic { opacity: 1; scale: 1; }
+  .is-float .wi__pic :global(.media) { rotate: -2deg; }
+
+  @media (min-width: 761px) {
+    .wi:not(.is-float) .wi__row { grid-template-columns: minmax(0, 1fr) auto clamp(160px, 22vw, 260px); }
+    .wi:not(.is-float) .wi__go { display: none; }
+    .wi:not(.is-float) .wi__pic { grid-column: auto; grid-row: 1; grid-column-start: 3; width: 100%; }
+  }
+  @media (max-width: 760px) {
+    .wi__row { grid-template-columns: minmax(0, 1fr) auto; }
+    .wi__meta { grid-column: 1; grid-row: 2; justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; gap: 12px; }
+    .wi__go { grid-column: 2; grid-row: 1; width: 44px; height: 44px; }
+  }
+</style>

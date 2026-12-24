@@ -1,0 +1,96 @@
+---
+// Hero: the headline rises from behind a mask beside a loose stack of four finished pieces (one per project), which fan
+// apart under the pointer; each one names its project and links to the case.
+import Title from '../ui/Title.astro';
+import Button from '../ui/Button.astro';
+import Media from '../ui/Media.astro';
+import { site } from '../../content/site';
+import { t } from '../../content/copy';
+const { style } = Astro.props;
+const h = t.hero, items = t.work.items;
+// Where each piece rests in the stack: offset (share of the stack box), turn and depth under the pointer.
+const rest = [
+  { x: 4, y: 8, r: -7, d: 0.6 },
+  { x: 40, y: 0, r: 5, d: 1 },
+  { x: 14, y: 46, r: 3, d: 1.4 },
+  { x: 48, y: 40, r: -4, d: 1.9 },
+];
+---
+<section class="hr" style={style} data-hero>
+  <div class="hr__in wrap">
+    <div class="hr__copy">
+      <p class="eyebrow" data-m>{h.eyebrow}</p>
+      <Title text={h.title} as="h1" size="hero" reveal="mask" />
+      <p class="hr__text" data-m>{h.text}</p>
+      <div class="hr__cta" data-m>
+        <Button href={site.bookingUrl} solid icon="right">{h.button}</Button>
+        <Button href={h.href2}>{h.button2}</Button>
+      </div>
+      <p class="hr__open label" data-m><i></i>{h.note}</p>
+    </div>
+    <ul class="hr__stack" data-stack>
+      {items.map((it, i) => (
+        <li class="hr__piece" style={`--x:${rest[i].x}%;--y:${rest[i].y}%;--r:${rest[i].r}deg;--i:${i}`} data-depth={rest[i].d}>
+          <a href={`/work/${it.slug}`} aria-label={`${it.name}, ${it.kind}`}>
+            <Media name={it.second} alt={it.secondAlt} ratio="4/3" eager={i < 2} sizes="(max-width: 899px) 60vw, 380px" />
+            <span class="hr__tag">{it.name}<small>{it.kind}</small></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { animate, stagger } from 'motion';
+  import { ease, reduced } from '../../scripts/motion';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-hero]')) {
+    if (reduced()) continue;
+    const pieces = [...root.querySelectorAll<HTMLElement>('.hr__piece')];
+    // Entrance: the pieces are dealt onto the table one after another.
+    animate(pieces, { opacity: [0, 1], y: [40, 0], scale: [0.94, 1] }, { duration: 1, ease: ease.outExpo, delay: stagger(0.12, { startDelay: 0.35 }) });
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) continue;
+    // Pointer depth: the stack leans toward the pointer, the top pieces move most.
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+      pieces.forEach((p) => { const d = Number(p.dataset.depth); p.style.translate = `${x * d * 16}px ${y * d * 12}px`; });
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    root.addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; if (!raf) raf = requestAnimationFrame(tick); });
+  }
+</script>
+
+<style>
+  .hr { padding-block: calc(var(--head) + clamp(40px, 6vw, 88px)) clamp(64px, 8vw, 120px); overflow: clip; }
+  .hr__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .hr__copy { display: grid; justify-items: start; gap: 22px; }
+  .hr__copy :global(h1) { --size: clamp(3rem, 6vw, 6.2rem); max-width: 11ch; }
+  .hr__text { max-width: 40ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; color: var(--muted); }
+  .hr__cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hr__open { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+  .hr__open i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent); }
+
+  /* The stack: four pieces laid loosely on top of each other. */
+  .hr__stack { position: relative; aspect-ratio: 6 / 5; }
+  .hr__piece { position: absolute; left: var(--x); top: var(--y); width: 52%; z-index: calc(1 + var(--i)); rotate: var(--r); transition: rotate var(--dur-2) var(--ease-out), scale var(--dur-2) var(--ease-out); }
+  .hr__piece a { display: block; border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); outline-offset: 4px; }
+  .hr__piece :global(.media) { border-radius: var(--r); }
+  .hr__tag { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 2px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--paper); color: var(--paper-ink); font: 600 14px/1.1 var(--display); opacity: 0; translate: 0 6px; transition: opacity var(--dur-1) var(--ease-out), translate var(--dur-1) var(--ease-out); }
+  .hr__tag small { font: 500 11px/1.2 var(--label); color: color-mix(in oklab, var(--paper-ink) 62%, var(--paper)); }
+  @media (hover: hover) {
+    .hr__stack:hover .hr__piece { scale: 0.97; }
+    .hr__piece:hover { rotate: 0deg; scale: 1.04 !important; z-index: 9; }
+    .hr__piece:hover .hr__tag { opacity: 1; translate: 0 0; }
+  }
+  .hr__piece a:focus-visible .hr__tag { opacity: 1; translate: 0 0; }
+  /* Touch: the labels always show, at the top of each piece, where no later piece of the stack lies over them. */
+  @media (hover: none) { .hr__tag { opacity: 1; translate: 0 0; top: 12px; bottom: auto; } }
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .hr__piece { opacity: 0; } }
+
+  @media (max-width: 899px) {
+    .hr__in { grid-template-columns: minmax(0, 1fr); }
+    .hr__stack { width: 100%; max-width: 560px; justify-self: center; }
+  }
+</style>

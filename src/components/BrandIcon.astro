@@ -1,0 +1,10 @@
+---
+// Logos of outside services, from Simple Icons (CC0). Always drawn in the current text colour,
+// never the service's own brand colour. name: a Simple Icons slug, e.g. 'instagram', 'behance'.
+import * as icons from 'simple-icons';
+interface Props { name: string; size?: number }
+const { name, size = 16 } = Astro.props;
+const key = `si${name.charAt(0).toUpperCase()}${name.slice(1)}` as keyof typeof icons;
+const icon = icons[key] as { path: string } | undefined;
+---
+{icon && <svg class="brand-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d={icon.path} /></svg>}

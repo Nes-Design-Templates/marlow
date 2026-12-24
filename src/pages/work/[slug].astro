@@ -1,0 +1,17 @@
+---
+// One case page per project in src/content/copy.ts (work.items); the address is /work/<slug>.
+import { getImage } from 'astro:assets';
+import Page from '../../layouts/Page.astro';
+import CaseStudy from '../../components/sections/CaseStudy.astro';
+import { photo } from '../../lib/photos';
+import { t } from '../../content/copy';
+
+export function getStaticPaths() {
+  return t.work.items.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+const og = await getImage({ src: photo(item.cover), width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+---
+<Page title={`${item.name}: ${item.kind} | Ines Marlow`} description={item.line} path={`/work/${item.slug}`} image={og.src}>
+  <CaseStudy slug={item.slug} />
+</Page>

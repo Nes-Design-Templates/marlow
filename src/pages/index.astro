@@ -1,0 +1,23 @@
+---
+// The home page: a list of sections. Reorder, remove or repeat lines freely.
+import Page from '../layouts/Page.astro';
+import Hero from '../components/sections/Hero.astro';
+import Showcase from '../components/sections/Showcase.astro';
+import Services from '../components/sections/Services.astro';
+import DesignCanvas from '../components/sections/DesignCanvas.astro';
+import Note from '../components/sections/Note.astro';
+import Words from '../components/sections/Words.astro';
+import Faq from '../components/sections/Faq.astro';
+import Close from '../components/sections/Close.astro';
+import { t } from '../content/copy';
+---
+<Page {...t.meta.home} path="/">
+  <Hero />
+  <Showcase />
+  <Services />
+  <DesignCanvas />
+  <Note />
+  <Words />
+  <Faq />
+  <Close />
+</Page>

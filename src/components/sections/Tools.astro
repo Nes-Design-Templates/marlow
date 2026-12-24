@@ -1,0 +1,48 @@
+---
+// Tools: the three kinds of project with what you get and how long they take, then the tools of the trade as a row of pills.
+import Title from '../ui/Title.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../content/copy';
+const { style } = Astro.props;
+const s = t.services, a = t.about;
+---
+<section class="tl section" style={style}>
+  <div class="wrap">
+    <Title text={s.title} size="h2" />
+    <ul class="tl__cols">
+      {s.items.map((it) => (
+        <li class="tl__col" data-m>
+          <h3 class="display display--h3">{it.name}</h3>
+          <p class="tl__text">{it.text}</p>
+          <ul class="tl__gets">{it.gets.map((g) => <li><Icon name="check" size={16} />{g}</li>)}</ul>
+          <span class="tag">{it.time}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="tl__tools">
+      <Title text={a.toolsTitle} as="h3" size="h3" />
+      <ul class="tl__pills" data-m>{a.tools.map((x) => <li>{x}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tl { border-top: 1px solid var(--line); }
+  .tl > .wrap > :global(h2) { margin-bottom: clamp(36px, 5vw, 64px); }
+  .tl__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tl__col { display: grid; grid-template-rows: auto auto 1fr auto; gap: 16px; justify-items: start; padding: 4px clamp(20px, 2.6vw, 36px) 0; }
+  .tl__col:first-child { padding-left: 0; }
+  .tl__col + .tl__col { border-left: 1px solid var(--line); }
+  .tl__text { color: var(--muted); max-width: 32ch; }
+  .tl__gets { display: grid; gap: 8px; align-content: start; }
+  .tl__gets li { display: flex; align-items: center; gap: 8px; }
+  .tl__gets :global(.icon) { color: var(--accent); flex: none; }
+  .tl__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; margin-top: clamp(56px, 7vw, 96px); padding-top: 32px; border-top: 1px solid var(--line); }
+  .tl__pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tl__pills li { padding: 10px 18px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 15px; }
+  @media (max-width: 899px) {
+    .tl__cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .tl__col, .tl__col:first-child { padding: 0; }
+    .tl__col + .tl__col { border-left: 0; border-top: 1px solid var(--line); padding-top: 32px; }
+  }
+</style>

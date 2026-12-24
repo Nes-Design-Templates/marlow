@@ -1,0 +1,8 @@
+---
+import Page from '../layouts/Page.astro';
+import ContactForm from '../components/sections/ContactForm.astro';
+import { t } from '../content/copy';
+---
+<Page {...t.meta.contact} path="/contact">
+  <ContactForm />
+</Page>

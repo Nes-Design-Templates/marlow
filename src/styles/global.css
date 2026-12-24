@@ -1,0 +1,165 @@
+/* Marlow. Every colour on the site comes from the tokens in this first block. Pick
+   a preset in src/content/site.ts (theme); each preset below redefines the same names. */
+:root, [data-theme="paper"] {
+  --bg: #f4f2ee; /* page ground */
+  --bg-2: #e9e6df; /* alternate bands and cards */
+  --fg: #141414; /* text */
+  --muted: #5e5c57; /* secondary text */
+  --accent: #2f4bff; /* main accent: buttons, marks, focus */
+  --accent-ink: #ffffff; /* text on accent fills */
+  --glow: #9aa8ff; /* the accent light behind highlights */
+  --glow-2: #d7dcff; /* the lighter accent light */
+  --paper: #ffffff; /* the header pill over light grounds */
+  --paper-ink: #141414; /* text on --paper */
+  --scrim: color-mix(in oklab, var(--bg) 60%, transparent); /* shade over photos and video behind text */
+  --surface: color-mix(in oklab, var(--fg) 5%, transparent); /* glass card fill */
+  --line: color-mix(in oklab, var(--fg) 14%, transparent);   /* hairlines and card borders */
+  --stage: radial-gradient(80% 70% at 60% 110%, var(--glow-2), var(--glow) 40%, transparent 85%), var(--bg-2); /* a lit panel */
+
+  --display: "Bricolage Grotesque Variable", system-ui, sans-serif; /* headings */
+  --text: "Geist Variable", system-ui, sans-serif;       /* body text */
+  --label: "Geist Mono Variable", ui-monospace, monospace;   /* eyebrows, labels and numbers */
+
+  --r: 14px;      /* cards and media */
+  --r-sm: 10px;  /* buttons and pills */
+  --r-xs: 6px;   /* form fields and small tiles */
+  --r-lg: 22px;  /* the big plates */
+}
+[data-theme="ink"] { --bg: #0f0f10; --bg-2: #1a1a1c; --fg: #efeee9; --muted: #9b9a94; --accent: #d4ff3a; --accent-ink: #0f0f10; --glow: #4b5a10; --glow-2: #eaff9e; --paper: #efeee9; --paper-ink: #0f0f10; } /* Ink */
+[data-theme="clay"] { --bg: #f3ebe3; --bg-2: #e8dccf; --fg: #2a1d16; --muted: #6e5d52; --accent: #a34621; --accent-ink: #fff6f0; --glow: #e7a07f; --glow-2: #f6d6c6; --paper: #ffffff; --paper-ink: #2a1d16; } /* Clay */
+
+:root {
+  --w: 1280px;                              /* content width */
+  --w-text: 680px;                          /* reading width */
+  --gut: clamp(20px, 4vw, 50px);            /* side gutter */
+  --space: clamp(88px, 11vw, 160px);        /* section padding */
+  --head: 72px;                             /* header height */
+
+  --fs-hero: clamp(3.2rem, 8.4vw, 8.5rem);
+  --fs-h1: clamp(2.6rem, 6vw, 6rem);
+  --fs-h2: clamp(2.1rem, 4.4vw, 4.4rem);
+  --fs-h3: clamp(1.5rem, 2.4vw, 2.2rem);
+
+  /* Motion (CSS side). The motion package presets live in src/scripts/motion.ts. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 400ms;
+  --dur-2: 800ms;
+
+  --shadow: 0 1px 0 color-mix(in oklab, var(--paper) 50%, transparent) inset, 0 30px 60px -32px color-mix(in oklab, var(--fg) 30%, transparent), 0 2px 6px color-mix(in oklab, var(--fg) 8%, transparent); /* cards and pictures: a lit top edge and a soft drop */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--head) + 16px); background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.55 var(--text); letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+img, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3, h4, figure, ul, ol, blockquote { margin: 0; }
+p, li, blockquote, figcaption { text-wrap: pretty; }
+h1, h2, h3, h4 { text-wrap: balance; }
+ul, ol { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 100; left: 12px; top: -60px; padding: 10px 16px; background: var(--fg); color: var(--bg); border-radius: var(--r-xs); }
+.skip:focus { top: 12px; }
+
+/* ---------------------------------------------------------------- layout -- */
+.wrap { width: min(100% - 2 * var(--gut), var(--w)); margin-inline: auto; }
+.section { padding-block: var(--space); }
+
+/* ------------------------------------------------------------------ type -- */
+.display { font-family: var(--display); font-weight: 560; font-size: var(--size, var(--fs-h2)); line-height: 0.98; letter-spacing: -0.04em; }
+.display mark { background: none; color: var(--accent); }
+.display em { font-style: normal; color: var(--muted); }
+.display--hero { --size: var(--fs-hero); line-height: 0.92; }
+.display--h1 { --size: var(--fs-h1); }
+.display--h2 { --size: var(--fs-h2); }
+.display--h3 { --size: var(--fs-h3); line-height: 1.05; letter-spacing: -0.025em; }
+.eyebrow, .label { font: 500 12px/1.3 var(--label); letter-spacing: 0.04em; text-transform: uppercase; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.lede { font-size: clamp(16px, 1.25vw, 18px); color: var(--muted); max-width: 52ch; }
+.muted { color: var(--muted); }
+
+.prose { max-width: var(--w-text); font-size: 17px; line-height: 1.7; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font: 560 1.4rem/1.2 var(--display); letter-spacing: -0.02em; margin-top: 2em; }
+.prose a, p > a { text-decoration: underline; text-underline-offset: 4px; }
+.prose a { color: var(--accent); }
+
+/* ---------------------------------------------------------------- button -- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--fg); font: 500 15px/1 var(--text); text-decoration: none; white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), scale 200ms var(--ease-out);
+}
+.btn--solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:active { scale: 0.97; }
+.btn .icon { transition: translate var(--dur-1) var(--ease-out); }
+@media (hover: hover) {
+  .btn:hover { background: color-mix(in oklab, var(--fg) 12%, transparent); border-color: color-mix(in oklab, var(--fg) 30%, transparent); }
+  .btn--solid:hover { background: color-mix(in oklab, var(--accent) 86%, var(--fg)); border-color: transparent; }
+  .btn:hover .icon--after { translate: 3px 0; }
+}
+
+/* ------------------------------------------------------------------ card -- */
+.card { position: relative; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); isolation: isolate; }
+/* A soft violet light that fades out before its own edge (once per section at most). */
+.glow { position: relative; isolation: isolate; }
+.glow::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 45%, transparent), transparent);
+}
+
+/* A light that follows the pointer along a card's border and across its face (src/scripts/motion.ts sets --mx / --my). */
+.spot { box-shadow: var(--shadow); }
+.spot::before, .spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--dur-1) var(--ease-out); }
+.spot::before { z-index: 0; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 12%, transparent), transparent 70%); }
+.spot::after { z-index: 3; inset: -1px; padding: 1px; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) and (pointer: fine) { .spot:hover::before, .spot:hover::after { opacity: 1; } }
+
+/* Section heading block: a title with one line under it. */
+.head { display: grid; gap: 18px; max-width: 46rem; margin-bottom: clamp(36px, 5vw, 64px); }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--r-sm); font: 500 12px/1.3 var(--label); color: var(--muted); white-space: nowrap; }
+
+/* An app window: the product UI shots are built from these (a title bar with three dots, then the app). */
+.app { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); box-shadow: var(--shadow); }
+.app__bar { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-bottom: 1px solid var(--line); font: 500 12px/1 var(--label); color: var(--muted); }
+.app__bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.app__bar span { margin-left: 10px; }
+
+/* ---------------------------------------------------------------- inputs -- */
+.field { display: grid; gap: 8px; }
+.field span { color: var(--muted); font-size: 14px; }
+.field input, .field textarea {
+  width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-xs);
+  background: var(--bg-2); color: var(--fg); font: inherit;
+}
+.field textarea { min-height: 128px; resize: vertical; }
+.form__trap { position: absolute; left: -9999px; }
+.form__status { font-size: 14px; min-height: 1.4em; }
+.form__status.is-error { color: var(--accent); text-decoration: underline; }
+
+/* ================================================================ motion == */
+/* [data-m] elements start hidden only when scripts run and motion is allowed; src/scripts/motion.ts shows them. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .js [data-m] { opacity: 0; }
+  .js [data-m="mask"] { opacity: 1; clip-path: inset(0 0 100% 0); } /* shown word by word from behind a mask; clipped, not hidden, so screen readers still read it */
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ----------------------------------------------------------------- media -- */
+.media { display: flow-root; position: relative; overflow: clip; border-radius: var(--r); background: var(--bg-2); }
+.media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.media--fill { position: absolute; inset: 0; border-radius: 0; }

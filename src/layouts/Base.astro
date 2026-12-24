@@ -1,0 +1,46 @@
+---
+// The HTML document: fonts, theme, SEO tags. Every page goes through Page.astro, which wraps this.
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import { site } from '../content/site';
+
+interface Props { title: string; description: string; path: string; noindex?: boolean; image?: string }
+const { title, description, path, noindex = false, image } = Astro.props;
+const canonical = new URL(path, site.url).href;
+// Browser bar colour per preset. Keep in step with --bg in global.css when you edit a preset.
+const themeColor = {'paper':'#f4f2ee','ink':'#0f0f10','clay':'#f3ebe3'}[site.theme];
+const og = new URL(image ?? site.ogImage, site.url).href;
+---
+<!doctype html>
+<html lang="en" data-theme={site.theme}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content={themeColor} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap.xml" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <slot name="head" />
+</head>
+<body>
+  <slot />
+  <script>
+    import { mountMotion } from '../scripts/motion';
+    import { header, forms } from '../scripts/page';
+    mountMotion(); header(); forms();
+  </script>
+</body>
+</html>

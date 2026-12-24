@@ -1,0 +1,136 @@
+---
+// Header: one floating pill centred at the top: the wordmark, the page links and the call-to-action button (nav.cta in copy.ts).
+// Dark glass over dark grounds (the hero panel), a light pill over light ones. Under 900px the links move into a full-screen menu.
+import Logo from '../Logo.astro';
+import Icon from '../Icon.astro';
+import Button from '../ui/Button.astro';
+import { site } from '../../content/site';
+import { t } from '../../content/copy';
+interface Props { path: string }
+const { path } = Astro.props;
+const here = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.replace(/#.*$/, '')));
+---
+<header class="hd" data-tone="dark">
+  <div class="hd__pill">
+    <a class="hd__logo" href="/" aria-label={`${site.name}, home`}><Logo /></a>
+    <nav class="hd__nav" aria-label="Main">
+      {t.nav.links.map((l) => <a href={l.href} aria-current={here(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="hd__cta" href={site.bookingUrl}>{t.nav.cta}</a>
+    <button class="hd__menu" type="button" popovertarget="menu" aria-label={t.nav.menu} aria-expanded="false" aria-controls="menu" data-open={t.nav.menu} data-close={t.nav.close}><Icon name="menu" size={20} /></button>
+  </div>
+</header>
+
+<div id="menu" class="menu" popover>
+  <button class="menu__x" type="button" popovertarget="menu" popovertargetaction="hide" aria-label={t.nav.close}><Icon name="close" size={22} /></button>
+  <nav aria-label="Menu">
+    {t.nav.links.map((l) => <a class="display" href={l.href} aria-current={here(l.href) ? 'page' : undefined}>{l.label}</a>)}
+  </nav>
+  <Button href={site.bookingUrl} solid icon="right">{t.nav.cta}</Button>
+</div>
+
+<script>
+  // Mobile menu: move focus into it, make the page behind it inert and unscrollable, keep Tab inside it, close on
+  // Escape (the popover does that), and give focus back to the menu button on close.
+  const menu = document.getElementById('menu');
+  const opener = document.querySelector<HTMLElement>('.hd__menu');
+  const behind = () => document.querySelectorAll<HTMLElement>('body > :not(#menu):not(script)');
+  menu?.addEventListener('toggle', (e) => {
+    const open = (e as ToggleEvent).newState === 'open';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    behind().forEach((el) => (el.inert = open));
+    opener?.setAttribute('aria-expanded', String(open));
+    opener?.setAttribute('aria-label', (open ? opener.dataset.close : opener.dataset.open)!);
+    if (open) menu.querySelector<HTMLElement>('nav a')?.focus();
+    else opener?.focus();
+  });
+  menu?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...menu.querySelectorAll<HTMLElement>('a[href], button')];
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  // Tone: look at what sits under the pill. data-nav-theme="light|dark" on any element wins; otherwise the first
+  // solid background decides by its lightness. Faded-out or clipped-away parts don't count.
+  const hd = document.querySelector<HTMLElement>('.hd');
+  const lightness = (c: string) => {
+    const n = (c.match(/[\d.]+/g) ?? []).map(Number);
+    if (c.startsWith('rgb')) return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) / 255;
+    if (c.startsWith('color(')) return 0.2126 * n[1] + 0.7152 * n[2] + 0.0722 * n[3]; // color(srgb r g b)
+    return n[0] > 1 ? n[0] / 100 : n[0]; // oklab / oklch / lab: lightness first
+  };
+  // A see-through fill (glass cards, chips at a few % alpha) does not decide the tone: only mostly opaque grounds do.
+  const alpha = (c: string) => { const m = /\/\s*([\d.]+)(%?)\s*\)$/.exec(c) ?? /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)(%?)\s*\)$/.exec(c); return m ? parseFloat(m[1]) / (m[2] ? 100 : 1) : 1; };
+  const clear = (c: string) => c === 'transparent' || alpha(c) < 0.5;
+  const tone = () => {
+    if (!hd) return;
+    const r = hd.firstElementChild!.getBoundingClientRect();
+    let el: Element | null = document.elementsFromPoint(r.left + 24, r.top + r.height / 2).find((e) => !hd.contains(e)) ?? null;
+    for (; el; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if (cs.opacity === '0') continue;
+      const set = (el as HTMLElement).dataset.navTheme;
+      if (set) { hd.dataset.tone = set; return; }
+      if (cs.backgroundImage !== 'none') { hd.dataset.tone = 'dark'; return; } // gradient panels and plates are dark in every preset
+      if (!clear(cs.backgroundColor)) { hd.dataset.tone = lightness(cs.backgroundColor) > 0.6 ? 'light' : 'dark'; return; }
+    }
+  };
+  let queued = false, settle = 0;
+  addEventListener('scroll', () => {
+    if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tone(); }); }
+    clearTimeout(settle); settle = setTimeout(tone, 400); // and once more after scroll-eased scenes have caught up
+  }, { passive: true });
+  addEventListener('resize', tone);
+  tone();
+  setTimeout(tone, 2000); // again once the intro and the hero's opening have finished
+</script>
+
+<style>
+  /* Sits inside the hero panel's frame: 12px panel inset + 12px, 8 + 10 on phones. */
+  .hd { position: fixed; inset: 24px 0 auto; z-index: 40; display: flex; justify-content: center; padding-inline: var(--gut); pointer-events: none; transition: translate var(--dur-2) var(--ease-out); }
+  /* Out of the way while you scroll down (src/scripts/page.ts); back on the first scroll up or when focus moves into it. */
+  .hd.is-away:not(:focus-within) { translate: 0 calc(-100% - 32px); }
+  /* Pill fill, hairline and ink per ground; the button uses ink and ground the other way round. */
+  .hd[data-tone="dark"] { --pill: color-mix(in oklab, var(--bg) 28%, transparent); --edge: var(--line); --ink: var(--fg); --on-ink: var(--bg); }
+  .hd[data-tone="light"] { --pill: color-mix(in oklab, var(--paper) 88%, transparent); --edge: color-mix(in oklab, var(--paper-ink) 12%, transparent); --ink: var(--paper-ink); --on-ink: var(--paper); }
+  /* Once the page has scrolled, the pill is solid: text passing under it never reads through the logo or links. */
+  .hd.is-scrolled[data-tone="dark"] { --pill: var(--bg); }
+  .hd.is-scrolled[data-tone="light"] { --pill: var(--paper); }
+  .hd__pill {
+    pointer-events: auto; display: flex; align-items: center; gap: clamp(10px, 1.6vw, 22px); height: 44px; padding: 4px 4px 4px 14px;
+    border: 1px solid var(--edge); border-radius: 999px; background: var(--pill); color: var(--ink);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1);
+  }
+  .hd__logo { display: inline-flex; align-items: center; min-height: 32px; color: inherit; text-decoration: none; }
+  .hd__logo :global(.logo svg) { width: 67px; }
+  .hd__logo :global(img.logo) { height: 20px; }
+  .hd__logo :global(.logo--text) { font-size: 20px; }
+  .hd__nav { display: flex; gap: 2px; font-size: 13px; }
+  .hd__nav a { padding: 7px 11px; border-radius: 999px; text-decoration: none; color: color-mix(in oklab, var(--ink) 74%, transparent); transition: color var(--dur-1), background-color var(--dur-1); }
+  .hd__nav a[aria-current] { color: var(--ink); }
+  @media (hover: hover) { .hd__nav a:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); } }
+  .hd__cta { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--on-ink);
+    font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: scale var(--dur-1) var(--ease-out), background-color var(--dur-1), color var(--dur-1); }
+  .hd__cta:active { scale: 0.97; }
+  .hd__menu { position: relative; display: none; place-items: center; width: 34px; height: 34px; border-radius: 999px; color: inherit; }
+  .hd__menu::after { content: ""; position: absolute; inset: -5px; } /* 44px touch target, same look */
+  @media (max-width: 899px) {
+    .hd { top: 18px; padding-inline: 26px; } /* the headline's left edge inside the panel */
+    .hd__pill { flex: 1; justify-content: space-between; }
+    .hd__logo :global(.logo svg) { width: 60px; }
+    .hd__logo :global(img.logo) { height: 18px; }
+    .hd__logo :global(.logo--text) { font-size: 18px; }
+    .hd__nav, .hd__cta { display: none; }
+    .hd__menu { display: grid; }
+  }
+
+  .menu { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 96px var(--gut) 48px; background: var(--bg); color: var(--fg); }
+  .menu:popover-open { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 32px; }
+  .menu nav { display: grid; gap: 4px; }
+  .menu nav a { --size: clamp(2.6rem, 11vw, 4rem); text-decoration: none; }
+  .menu nav a[aria-current] { color: var(--accent); }
+  .menu__x { position: absolute; top: 14px; right: calc(var(--gut) - 10px); display: grid; place-items: center; width: 44px; height: 44px; }
+</style>

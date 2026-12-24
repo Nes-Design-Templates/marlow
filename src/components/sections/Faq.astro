@@ -1,0 +1,23 @@
+---
+// Before we start: the questions clients ask on the first call, all answered in the open, two to a row.
+import Title from '../ui/Title.astro';
+import { t } from '../../content/copy';
+const { style } = Astro.props;
+const f = t.faq;
+---
+<section class="fq section" style={style}>
+  <div class="wrap">
+    <Title text={f.title} size="h1" reveal="mask" class="fq__title" />
+    <dl class="fq__list">
+      {f.items.map((it) => <div class="fq__item" data-m><dt>{it.q}</dt><dd>{it.a}</dd></div>)}
+    </dl>
+  </div>
+</section>
+<style>
+  .fq :global(.fq__title) { margin-bottom: clamp(32px, 4vw, 56px); }
+  .fq__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 5vw, 72px); margin: 0; }
+  .fq__item { display: grid; gap: 10px; padding-block: 24px; border-top: 1px solid var(--line); }
+  .fq__item dt { font: 560 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--display); letter-spacing: -0.02em; }
+  .fq__item dd { margin: 0; color: var(--muted); max-width: 48ch; }
+  @media (max-width: 760px) { .fq__list { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,53 @@
+---
+// About hero: the name as a masked headline and one line about the studio, beside a studio card with three facts and a live Lisbon clock.
+import Title from '../ui/Title.astro';
+import { site } from '../../content/site';
+import { t } from '../../content/copy';
+const { style } = Astro.props;
+const a = t.about;
+const clockLabel = t.note.nowItems.find((n) => n.v === '')?.k ?? site.city;
+---
+<section class="ah" style={style} data-about-hero>
+  <div class="ah__in wrap">
+    <div class="ah__copy">
+      <Title text={a.title} as="h1" size="hero" reveal="mask" />
+      <p class="lede" data-m>{a.text}</p>
+    </div>
+    <aside class="ah__card card spot" data-m="blur">
+      <p class="ah__clock">
+        <span class="label">{clockLabel} · {site.city}</span>
+        <time class="ah__time" data-clock></time>
+      </p>
+      <ul class="ah__facts">
+        {a.facts.map((f) => <li><b class="display">{f.value}</b><span class="label">{f.label}</span></li>)}
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<script>
+  // The studio's local time, filled on load and every minute after.
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
+  for (const el of document.querySelectorAll<HTMLTimeElement>('[data-clock]')) {
+    const tick = () => { const d = new Date(); el.textContent = fmt.format(d); el.dateTime = d.toISOString(); };
+    tick();
+    setInterval(tick, 60_000);
+  }
+</script>
+
+<style>
+  .ah { padding-top: calc(var(--head) + clamp(48px, 7vw, 112px)); padding-bottom: clamp(24px, 3vw, 40px); }
+  .ah__in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
+  .ah__copy { display: grid; gap: 24px; }
+  .ah__copy :global(h1) { --size: clamp(3rem, 7.6vw, 7.6rem); line-height: 0.95; padding-bottom: 0.06em; }
+  .ah__card { display: grid; gap: 28px; padding: clamp(22px, 2.6vw, 32px); background: var(--bg-2); border-radius: var(--r-lg); }
+  .ah__card > * { position: relative; z-index: 1; }
+  .ah__clock { display: grid; gap: 6px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .ah__clock .label { color: var(--muted); }
+  .ah__time { min-height: 1em; font: 500 clamp(40px, 4.4vw, 60px)/1 var(--label); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ah__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .ah__facts li { display: grid; gap: 6px; align-content: start; }
+  .ah__facts b { --size: clamp(2rem, 3.2vw, 3rem); line-height: 1; }
+  .ah__facts .label { color: var(--muted); text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.35; }
+  @media (max-width: 899px) { .ah__in { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+</style>

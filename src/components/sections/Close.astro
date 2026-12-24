@@ -1,0 +1,40 @@
+---
+// Closing: the last headline and the email address set large; one click copies it, the button opens the contact page.
+import Title from '../ui/Title.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../content/site';
+import { t } from '../../content/copy';
+const { style } = Astro.props;
+const c = t.close;
+---
+<section class="cl section" style={style} data-close>
+  <div class="cl__in wrap">
+    <Title text={c.title} size="hero" reveal="mask" />
+    <p class="lede" data-m>{c.text}</p>
+    {site.email && (
+      <p class="cl__mail" data-m>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <button type="button" class="cl__copy" data-copy={site.email} data-done={c.copied}><Icon name="copy" size={16} /><span>{c.copy}</span></button>
+      </p>
+    )}
+    <div data-m><Button href={site.bookingUrl} solid icon="right">{c.button}</Button></div>
+  </div>
+</section>
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-close] [data-copy]')) {
+    const label = b.querySelector('span')!, idle = label.textContent;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy!); label.textContent = b.dataset.done!; setTimeout(() => (label.textContent = idle), 1800); } catch {}
+    });
+  }
+</script>
+<style>
+  .cl { border-top: 1px solid var(--line); }
+  .cl__in { display: grid; justify-items: start; gap: 24px; }
+  .cl__in :global(h2) { --size: clamp(3rem, 8vw, 8rem); }
+  .cl__mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .cl__mail a { font: 560 clamp(1.6rem, 4vw, 3.4rem)/1.1 var(--display); letter-spacing: -0.03em; color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; overflow-wrap: anywhere; }
+  .cl__copy { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 14px; color: var(--muted); transition: color var(--dur-1), border-color var(--dur-1); }
+  @media (hover: hover) { .cl__copy:hover { color: var(--fg); border-color: color-mix(in oklab, var(--fg) 30%, transparent); } }
+</style>

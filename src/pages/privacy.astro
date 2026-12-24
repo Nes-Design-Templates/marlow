@@ -1,0 +1,8 @@
+---
+import Page from '../layouts/Page.astro';
+import PrivacyNotice from '../components/sections/PrivacyNotice.astro';
+import { t } from '../content/copy';
+---
+<Page {...t.meta.privacy} path="/privacy">
+  <PrivacyNotice />
+</Page>

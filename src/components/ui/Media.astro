@@ -1,0 +1,27 @@
+---
+// A photo from src/assets, served as responsive WebP. name: the file name without .webp (unique across folders).
+// ratio: the frame's aspect ratio (CSS). sizes: how wide it shows, so phones download small files.
+// position: which part stays in frame when cropped (CSS object-position). fill: covers its positioned parent.
+import { Image } from 'astro:assets';
+import { photo } from '../../lib/photos';
+interface Props { name: string; alt: string; ratio?: string; sizes?: string; eager?: boolean; fill?: boolean; position?: string; class?: string }
+const { name, alt, ratio, eager = false, fill = false, position, class: cls } = Astro.props;
+const img = photo(name);
+// Cover crops paint wider than their box; include height, motion and the native candidate.
+// ponytail: sample-specific maxima at 1440/390; remeasure if these sample layouts change.
+const coverSizes: Record<string, string> = {
+  "kiln-1": "(max-width: 809px) 368px, 1290px",
+  "kiln-2": "(max-width: 809px) 613px, 902px",
+  "lumen-1": "(max-width: 809px) 368px, 1289px",
+  "lumen-2": "(max-width: 809px) 613px, 902px",
+  "orto-1": "(max-width: 809px) 613px, 1289px",
+  "orto-2": "(max-width: 809px) 613px, 902px",
+  "tessa-1": "(max-width: 809px) 613px, 1287px",
+  "tessa-2": "(max-width: 809px) 613px, 902px"
+};
+const sizes = coverSizes[name] ?? Astro.props.sizes ?? (fill ? '100vw' : '(max-width: 760px) 100vw, 50vw');
+---
+<div class:list={['media', fill && 'media--fill', cls]} style={[ratio && `aspect-ratio:${ratio}`, position && `--pos:${position}`].filter(Boolean).join(';') || undefined}>
+  <Image src={img} alt={alt} widths={[480, 800, 1200, 1600, 2400].filter((w) => w < img.width).concat(img.width)} sizes={sizes}
+    format="webp" quality={76} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+</div>

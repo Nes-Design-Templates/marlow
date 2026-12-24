@@ -1,0 +1,14 @@
+---
+// The logo: your own file when site.logo is set, otherwise the wordmark in the display font.
+import { site } from '../content/site';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+{site.logo
+  ? <img class:list={['logo', cls]} src={site.logo} alt={site.name} />
+  : <span class:list={['logo', 'logo--text', cls]}>{site.wordmark}</span>}
+<style>
+  .logo { display: inline-flex; align-items: center; line-height: 1; }
+  .logo--text { font: 600 1.35rem/1 var(--display); letter-spacing: -0.04em; }
+  img.logo { height: 28px; width: auto; }
+</style>

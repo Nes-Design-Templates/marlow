@@ -1,0 +1,14 @@
+---
+// The one button of the template: a glass pill (solid: filled with the accent).
+// href makes a link; without it, a <button>. icon: a Lucide icon after the label.
+// brand: a Simple Icons name before the label (required on buttons that open an outside service).
+import Icon, { type IconName } from '../Icon.astro';
+import BrandIcon from '../BrandIcon.astro';
+interface Props { href?: string; type?: 'button' | 'submit'; solid?: boolean; icon?: IconName; brand?: string; external?: boolean; class?: string; [key: string]: unknown }
+const { href, type = 'button', solid = false, icon, brand, external = false, class: cls, ...rest } = Astro.props;
+const classes = ['btn', solid && 'btn--solid', cls];
+const ext = external ? { target: '_blank', rel: 'noopener' } : {};
+---
+{href
+  ? <a class:list={classes} href={href} {...ext} {...rest}>{brand && <BrandIcon name={brand} />}<slot />{icon && <Icon name={icon} size={16} class="icon--after" />}</a>
+  : <button class:list={classes} type={type} {...rest}>{brand && <BrandIcon name={brand} />}<slot />{icon && <Icon name={icon} size={16} class="icon--after" />}</button>}

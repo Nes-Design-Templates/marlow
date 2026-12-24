@@ -1,0 +1,20 @@
+---
+// 404: a giant 404 inside a violet halo, one line and a way home.
+import Title from '../ui/Title.astro';
+import Button from '../ui/Button.astro';
+import { t } from '../../content/copy';
+interface Props { style?: string }
+const { style } = Astro.props;
+---
+<section class="nf glow" style={style}>
+  <div class="nf__in wrap">
+    <p class="display nf__code" aria-hidden="true" data-m>404</p>
+    <Title text={t.notFound.text} as="h1" size="h3" />
+    <div data-m><Button href="/" icon="right">{t.notFound.back}</Button></div>
+  </div>
+</section>
+<style>
+  .nf { min-height: 90svh; display: grid; place-items: center; overflow: clip; }
+  .nf__in { display: grid; justify-items: center; gap: 24px; text-align: center; padding-block: calc(var(--head) + 48px) 64px; }
+  .nf__code { --size: clamp(8rem, 26vw, 20rem); line-height: 0.85; color: var(--accent); }
+</style>

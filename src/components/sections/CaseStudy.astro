@@ -1,0 +1,139 @@
+---
+// Case study: one project from src/content/copy.ts (work.items): title and facts, the cover, the brief / idea / made /
+// result, the brand pieces (palette, type, a second picture), the client's words and a link to the next project.
+import Title from '../ui/Title.astro';
+import Media from '../ui/Media.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../content/copy';
+interface Props { slug?: string; style?: string }
+const w = t.work, l = w.caseLabels;
+const { slug = w.items[0].slug, style } = Astro.props;
+const i = Math.max(0, w.items.findIndex((x) => x.slug === slug));
+const it = w.items[i], next = w.items[(i + 1) % w.items.length];
+const blocks = [
+  { k: l.brief, v: it.brief },
+  { k: l.idea, v: it.idea },
+  { k: l.made, v: it.made },
+  { k: l.result, v: it.result },
+];
+---
+<article class="cs" style={style} data-case>
+  <header class="cs__head wrap">
+    <a class="cs__back" href="/work"><Icon name="left" size={16} />{l.back}</a>
+    <Title text={it.name} as="h1" size="hero" reveal="mask" />
+    <p class="lede cs__line" data-m>{it.line}</p>
+    <dl class="cs__facts" data-m>
+      <div><dt class="label">{l.client}</dt><dd>{it.name}, {it.kind.toLowerCase()}</dd></div>
+      <div><dt class="label">{l.year}</dt><dd>{it.year}</dd></div>
+      <div><dt class="label">{l.role}</dt><dd>{it.role}</dd></div>
+      <div><dt class="label">{l.time}</dt><dd>{it.time}</dd></div>
+    </dl>
+  </header>
+
+  <div class="cs__cover wrap" data-m="blur">
+    <div class="cs__frame"><div class="cs__move" data-case-move><Media name={it.cover} alt={it.coverAlt} fill eager sizes="(max-width: 1340px) 100vw, 1280px" /></div></div>
+  </div>
+
+  <div class="cs__story wrap">
+    {blocks.map((b, n) => (
+      <section class="cs__block">
+        <h2 class="label cs__k">{b.k}</h2>
+        <p class:list={['cs__p', n === 0 && 'cs__p--lead']} data-m>{b.v}</p>
+      </section>
+    ))}
+  </div>
+
+  <div class="cs__pieces wrap">
+    <div class="cs__card cs__pal card" data-m>
+      <p class="label">{l.palette}</p>
+      <ul>
+        {it.palette.map((hex) => <li><i style={`background:${hex}`}></i><span>{hex.toUpperCase()}</span></li>)}
+      </ul>
+    </div>
+    <div class="cs__card cs__type card" data-m>
+      <p class="label">{l.type}</p>
+      <p class="cs__aa" aria-hidden="true">Aa</p>
+      <p class="cs__face">{it.typeface}</p>
+      <p class="cs__sample">{it.line}</p>
+    </div>
+    <figure class="cs__second" data-m="blur"><Media name={it.second} alt={it.secondAlt} ratio="4/5" sizes="(max-width: 760px) 100vw, 40vw" /></figure>
+  </div>
+
+  {it.quote && (
+    <figure class="cs__quote wrap">
+      <blockquote class="display" data-m="words">“{it.quote}”</blockquote>
+      <figcaption data-m><b>{it.by}</b><span class="muted">{it.byRole}</span></figcaption>
+    </figure>
+  )}
+
+  <a class="cs__next wrap" href={`/work/${next.slug}`}>
+    <span class="cs__nextpic"><Media name={next.cover} alt="" fill sizes="(max-width: 1340px) 100vw, 1280px" /></span>
+    <span class="cs__nexttext"><span class="label">{l.next}</span><span class="cs__nextname">{next.name}<Icon name="out" size={36} /></span></span>
+  </a>
+</article>
+
+<script>
+  import { depth } from '../../scripts/motion';
+  // The cover drifts a little against the page as it scrolls past.
+  for (const el of document.querySelectorAll<HTMLElement>('[data-case-move]')) depth(el, { y: ['-4%', '4%'] }, el.parentElement!);
+</script>
+
+<style>
+  .cs { padding-top: calc(var(--head) + clamp(36px, 5vw, 80px)); }
+  .cs__head { display: grid; justify-items: start; gap: 22px; }
+  .cs__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 14px; transition: color var(--dur-1); }
+  .cs__back :global(.icon) { transition: translate var(--dur-1) var(--ease-out); }
+  @media (hover: hover) { .cs__back:hover { color: var(--fg); } .cs__back:hover :global(.icon) { translate: -3px 0; } }
+  .cs__line { max-width: 40ch; font-size: clamp(18px, 1.6vw, 22px); }
+  .cs__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; width: 100%; margin: 12px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
+  .cs__facts dt { margin-bottom: 6px; color: var(--muted); }
+  .cs__facts dd { margin: 0; }
+
+  .cs__cover { margin-block: clamp(40px, 5vw, 72px); }
+  .cs__frame { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-2); }
+  .cs__move { position: absolute; inset: -5% 0; }
+  .cs__move :global(.media) { border-radius: 0; }
+
+  .cs__story { display: grid; gap: clamp(32px, 4vw, 56px); padding-block: clamp(24px, 4vw, 56px); }
+  .cs__block { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px clamp(24px, 5vw, 80px); align-items: start; }
+  .cs__k { position: sticky; top: calc(var(--head) + 24px); color: var(--muted); }
+  .cs__p { max-width: var(--w-text); font-size: clamp(16px, 1.25vw, 18px); line-height: 1.65; color: color-mix(in oklab, var(--fg) 82%, transparent); }
+  .cs__p--lead { font: 520 clamp(1.4rem, 2.4vw, 2.1rem)/1.25 var(--display); letter-spacing: -0.02em; color: var(--fg); }
+
+  .cs__pieces { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); gap: 16px; align-items: stretch; padding-block: clamp(40px, 5vw, 72px); }
+  .cs__card { display: flex; flex-direction: column; gap: 18px; padding: clamp(20px, 2.4vw, 30px); background: var(--bg-2); }
+  .cs__card > .label { color: var(--muted); }
+  /* The palette fills its card: one band per colour, its hex value on it. */
+  .cs__pal ul { flex: 1; display: grid; grid-auto-rows: minmax(56px, 1fr); gap: 8px; }
+  .cs__pal li { position: relative; display: flex; align-items: flex-end; padding: 10px 12px; border: 1px solid color-mix(in oklab, var(--fg) 22%, transparent); border-radius: var(--r-xs); overflow: hidden; font: 500 12px/1.2 var(--label); }
+  .cs__pal i { position: absolute; inset: 0; }
+  .cs__pal span { position: relative; padding: 3px 7px; border-radius: 4px; background: var(--paper); color: var(--paper-ink); }
+  .cs__aa { font: 560 clamp(5rem, 9vw, 9rem)/0.9 var(--display); letter-spacing: -0.04em; }
+  .cs__face { font-weight: 600; }
+  .cs__sample { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); font: 520 clamp(1.1rem, 1.5vw, 1.35rem)/1.3 var(--display); color: var(--muted); }
+  .cs__second :global(.media) { height: 100%; box-shadow: var(--shadow); }
+
+  .cs__quote { display: grid; gap: 22px; padding-block: clamp(48px, 6vw, 96px); }
+  .cs__quote blockquote { --size: var(--fs-h2); max-width: 22ch; line-height: 1.05; text-wrap: balance; }
+  .cs__quote figcaption { display: grid; gap: 2px; }
+
+  .cs__next { position: relative; display: block; margin-bottom: var(--space); aspect-ratio: 21 / 9; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-2); }
+  .cs__nextpic { position: absolute; inset: 0; }
+  .cs__nextpic :global(img) { transition: scale var(--dur-2) var(--ease-out); }
+  .cs__nextpic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, color-mix(in srgb, var(--paper-ink) 80%, transparent)); } /* dark shade in every preset: paper-ink is the dark ink */
+  .cs__nexttext { position: absolute; left: clamp(20px, 3vw, 44px); right: clamp(20px, 3vw, 44px); bottom: clamp(18px, 2.6vw, 36px); z-index: 1; display: grid; gap: 8px; color: var(--paper); } /* paper is light in every preset */
+  .cs__nextname { display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 560 clamp(2.6rem, 7vw, 7rem)/0.95 var(--display); letter-spacing: -0.045em; }
+  @media (hover: hover) { .cs__next:hover .cs__nextpic :global(img) { scale: 1.04; } }
+
+  @media (max-width: 900px) {
+    .cs__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs__block { grid-template-columns: minmax(0, 1fr); }
+    .cs__k { position: static; }
+    .cs__pieces { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .cs__second { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .cs__pieces { grid-template-columns: minmax(0, 1fr); }
+    .cs__next { aspect-ratio: 4 / 3; }
+  }
+</style>

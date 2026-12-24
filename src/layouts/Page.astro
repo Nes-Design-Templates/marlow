@@ -1,0 +1,21 @@
+---
+// Everything around a page: header, footer, structured data, analytics. Pages list their sections inside it.
+import Base from './Base.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Schema from '../components/Schema.astro';
+import Analytics from '../components/Analytics.astro';
+import { t } from '../content/copy';
+
+interface Props { title: string; description: string; path: string; noindex?: boolean; image?: string }
+const meta = Astro.props;
+---
+<Base {...meta}>
+  <Fragment slot="head"><Schema /></Fragment>
+  <a class="skip" href="#content">{t.nav.skip}</a>
+  <div id="top"></div>
+  <Header path={meta.path} />
+  <main id="content"><slot /></main>
+  <Footer />
+  <Analytics />
+</Base>

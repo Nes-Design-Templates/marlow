@@ -1,0 +1,51 @@
+---
+// Contact: a title and one line on the left, the message form on the right
+// (Web3Forms with a honeypot). Setup: until a Web3Forms key is set in src/content/site.ts (form.accessKey) the form
+// runs in demo mode and sends nothing; the form then says so and gives the email address.
+import Title from '../ui/Title.astro';
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+import { site } from '../../content/site';
+import { t } from '../../content/copy';
+interface Props { style?: string }
+const { style } = Astro.props;
+const c = t.contact, f = c.fields;
+const demo = !site.form.accessKey || site.form.accessKey.startsWith('YOUR_');
+---
+<section class="cf section" style={style}>
+  <div class="cf__in wrap">
+    <div class="cf__text">
+      <p class="eyebrow" data-m>{c.eyebrow}</p>
+      <Title text={c.title} as="h1" size="h1" />
+      <p class="lede" data-m>{c.text}</p>
+      {site.email && <a class="cf__mail" href={`mailto:${site.email}`} data-m>{site.email}</a>}
+    </div>
+    <Card as="form" glow class="cf__form" action="https://api.web3forms.com/submit" method="post" data-form data-demo={demo ? '' : undefined} data-m>
+      <input type="hidden" name="access_key" value={site.form.accessKey} />
+      <input type="hidden" name="subject" value="New message from the website" />
+      <input type="checkbox" name="botcheck" class="form__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="cf__row">
+        <label class="field"><span>{f.name} <small>{c.required}</small></span><input name="name" autocomplete="name" required /></label>
+        <label class="field"><span>{f.email} <small>{c.required}</small></span><input name="email" type="email" autocomplete="email" required /></label>
+      </div>
+      <label class="field"><span>{f.company}</span><input name="company" autocomplete="organization" /></label>
+      <label class="field"><span>{f.message} <small>{c.required}</small></span><textarea name="message" rows="5" required></textarea></label>
+      <p class="cf__consent"><a href="/privacy">{c.consent}</a></p>
+      <Button type="submit" solid icon="right" data-sending={c.sending}>{c.send}</Button>
+      <p class="form__status" role="status" data-sent={c.sent} data-off={`${c.off} ${site.email}.`} data-error={c.error}></p>
+    </Card>
+  </div>
+</section>
+<style>
+  .cf { padding-top: calc(var(--head) + clamp(48px, 7vw, 112px)); padding-bottom: calc(var(--space) / 2); } /* the footer below brings its own room */
+  .cf__in { display: grid; grid-template-columns: 1fr minmax(0, 520px); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .cf__text { display: grid; gap: 22px; justify-items: start; }
+  .cf__mail { color: var(--accent); text-underline-offset: 5px; }
+  .cf :global(.cf__form) { display: grid; gap: 16px; padding: clamp(20px, 2.6vw, 32px); }
+  .cf__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cf small { opacity: 0.7; }
+  .cf__consent { font-size: 13px; color: var(--muted); }
+  .cf :global(.cf__form .btn) { justify-self: start; }
+  @media (max-width: 899px) { .cf__in { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .cf__row { grid-template-columns: 1fr; } }
+</style>

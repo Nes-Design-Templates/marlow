@@ -1,0 +1,6 @@
+---
+// A glass card: soft fill and a hairline border. glow: a violet light behind it (once per section at most).
+interface Props { as?: 'div' | 'article' | 'li' | 'figure' | 'form' | 'aside'; glow?: boolean; class?: string; [key: string]: unknown }
+const { as: Tag = 'div', glow = false, class: cls, ...rest } = Astro.props;
+---
+<Tag class:list={['card', glow && 'glow', cls]} {...rest}><slot /></Tag>

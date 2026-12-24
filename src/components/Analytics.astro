@@ -1,0 +1,46 @@
+---
+import { t } from '../content/copy';
+// Optional analytics. Plausible (cookieless) loads directly. Google Analytics
+// loads only after the visitor accepts the banner (GDPR / ePrivacy).
+import { site } from '../content/site';
+const { plausibleDomain, ga4 } = site.analytics;
+---
+{plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js" />}
+{ga4 && (
+  <div class="consent" data-ga={ga4} hidden role="dialog" aria-label="Cookies">
+    <p>{t.consent.text} <a href={'/privacy'}>{t.consent.more}</a></p>
+    <div class="consent__actions">
+      <button class="btn" data-choice="no">{t.consent.decline}</button>
+      <button class="btn btn--solid" data-choice="yes">{t.consent.accept}</button>
+    </div>
+  </div>
+)}
+{ga4 && (
+  <script>
+    const box = document.querySelector<HTMLElement>('.consent')!;
+    const load = () => {
+      const id = box.dataset.ga!;
+      const s = document.createElement('script');
+      s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+      document.head.append(s);
+      const w = window as any; w.dataLayer = w.dataLayer || [];
+      w.gtag = function () { w.dataLayer.push(arguments); };
+      w.gtag('js', new Date()); w.gtag('config', id);
+    };
+    let choice: string | null = null;
+    try { choice = localStorage.getItem('marlow-consent'); } catch {}
+    if (choice === 'yes') load(); else if (choice !== 'no') box.hidden = false;
+    box.addEventListener('click', (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>('[data-choice]')?.dataset.choice;
+      if (!c) return;
+      try { localStorage.setItem('marlow-consent', c); } catch {}
+      box.hidden = true;
+      if (c === 'yes') load();
+    });
+  </script>
+)}
+<style>
+  .consent { position: fixed; z-index: 60; left: var(--gut); right: var(--gut); bottom: var(--gut); max-width: 460px; display: grid; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); font-size: 14px; }
+  .consent a { color: var(--accent); }
+  .consent__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

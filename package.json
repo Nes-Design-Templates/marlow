@@ -1,0 +1,39 @@
+{
+  "name": "marlow",
+  "version": "2.1.0",
+  "description": "A free Astro portfolio template for independent designers",
+  "license": "MIT",
+  "homepage": "https://www.nesdesign.co/templates/marlow",
+  "repository": "github:Nes-Design-Templates/marlow",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.25.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  },
+  "dependencies": {
+    "@lucide/astro": "^1.48.0",
+    "astro": "^7.3.5",
+    "motion": "^13.4.6",
+    "sharp": "^0.35.5",
+    "simple-icons": "^16.33.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource-variable/geist-mono": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,319 @@
+---
+// DesignCanvas: a working file you can play with, under its own heading. A design board you can drag around (pointer or
+// touch, trackpad sideways, Ctrl/⌘ + wheel or the buttons to zoom, arrow keys when it has focus): type specimens, a
+// palette, logo lockups, a small app screen, a launch checklist, a page layout and client notes. Until you take over, the
+// board drifts and a collaborator's cursor moves between the frames. No pictures: it is all type and colour from the
+// theme. Words in src/content/copy.ts (board for the heading, canvas for the frames).
+import Title from '../ui/Title.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../content/copy';
+
+const { style } = Astro.props;
+const c = t.canvas, h = t.board;
+const chips = ['accent', 'glow', 'glow-2', 'fg', 'bg-2'];
+const notePlaces = ['--x:440px; --y:-150px; --rot:3deg; --i:7', '--x:430px; --y:70px; --rot:-2.5deg; --i:8', '--x:-250px; --y:90px; --rot:1.5deg; --i:9'];
+---
+<section class="dc section" id="canvas" style={style}>
+  <div class="wrap"><div class="head">
+    <Title text={h.title} size="h1" reveal="mask" />
+    <p class="lede" data-m>{h.text}</p>
+  </div></div>
+  <div class="dc__frame wrap">
+  <div class="dc__board" tabindex="0" role="region" aria-roledescription="canvas" aria-label={c.label} data-board>
+    <div class="dc__world" data-world>
+      <figure class="dc__f" style="--x:-270px; --y:-720px; --w:290px; --i:0" data-spot data-core>
+        <figcaption class="dc__fn">{c.type.frame}</figcaption>
+        <div class="dc__fb dc__type">
+          <b class="dc__aa">{c.type.sample}</b>
+          <span class="dc__tf">{c.type.family}</span>
+          <span class="dc__tw">{c.type.weights}</span>
+        </div>
+      </figure>
+
+      <figure class="dc__f" style="--x:-270px; --y:-400px; --w:380px; --i:1" data-spot data-core="all">
+        <figcaption class="dc__fn">{c.palette.frame}</figcaption>
+        <div class="dc__fb dc__pal">
+          {chips.map((k, i) => <span class="dc__chip" style={`--c: var(--${k})`}><i data-chip></i><b>{c.palette.names[i]}</b><small data-hex></small></span>)}
+        </div>
+      </figure>
+
+      <figure class="dc__f" style="--x:160px; --y:-380px; --w:400px; --i:2" data-spot data-core>
+        <figcaption class="dc__fn">{c.marks.frame}</figcaption>
+        <div class="dc__fb dc__marks">
+          <span class="dc__mk dc__mk--lumen"><i></i>{c.marks.names[0]}</span>
+          <span class="dc__mk dc__mk--orto"><Icon name="leaf" size={22} stroke={2} />{c.marks.names[1]}</span>
+          <span class="dc__mk dc__mk--kiln"><i></i>{c.marks.names[2]}</span>
+        </div>
+      </figure>
+
+      <figure class="dc__f" style="--x:80px; --y:-760px; --w:260px; --i:3" data-spot data-core>
+        <figcaption class="dc__fn">{c.app.frame}</figcaption>
+        <div class="dc__fb dc__app">
+          <span class="dc__al">{c.app.label}</span>
+          <b class="dc__amt">{c.app.amount}</b>
+          <span class="dc__chg">{c.app.change}</span>
+          <svg class="dc__spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C 20 40, 30 46, 48 36 S 80 30, 96 34 S 128 16, 146 22 S 180 8, 200 6" /></svg>
+          <span class="dc__btns"><span class="dc__b dc__b--solid">{c.app.send}</span><span class="dc__b">{c.app.add}</span></span>
+        </div>
+      </figure>
+
+      <figure class="dc__f" style="--x:-270px; --y:-170px; --w:280px; --i:4" data-spot data-core="all">
+        <figcaption class="dc__fn">{c.checklist.frame}</figcaption>
+        <ul class="dc__fb dc__check" role="list">
+          {c.checklist.items.map((it, i) => <li class:list={{ 'is-done': i < c.checklist.done }}><span class="dc__box">{i < c.checklist.done && <Icon name="check" size={13} stroke={3} />}</span>{it}</li>)}
+        </ul>
+      </figure>
+
+      <figure class="dc__f" style="--x:40px; --y:-170px; --w:360px; --i:5" data-spot data-core>
+        <figcaption class="dc__fn">{c.layout.frame}</figcaption>
+        <div class="dc__fb dc__lay" aria-hidden="true">
+          <span class="dc__ln dc__ln--nav"></span>
+          <span class="dc__ln dc__ln--h"></span><span class="dc__ln dc__ln--h2"></span>
+          <span class="dc__ln dc__ln--cta"></span>
+          <span class="dc__cards"><i></i><i></i><i></i></span>
+        </div>
+      </figure>
+
+      <p class="dc__cm" style="--x:120px; --y:110px; --i:6" data-core><b>{c.comment.initials}</b>{c.comment.text}</p>
+
+      {c.notes.map((n, i) => (
+        <blockquote class="dc__note" style={notePlaces[i % notePlaces.length]} data-spot data-core={i === 0 ? '' : undefined}>
+          <p>{n.quote}</p>
+          <footer><b>{n.name}</b> {n.role}</footer>
+        </blockquote>
+      ))}
+
+      <span class="dc__cursor" aria-hidden="true" data-cursor><Icon name="pointer" size={20} stroke={1.5} /><span>{c.cursor}</span></span>
+    </div>
+  </div>
+
+    <div class="dc__tools" role="group" aria-label={c.label}>
+      <button type="button" aria-label={c.zoomOut} data-zoom="-1"><Icon name="minus" size={16} stroke={2} /></button>
+      <output class="label" data-pct>100%</output>
+      <button type="button" aria-label={c.zoomIn} data-zoom="1"><Icon name="plus" size={16} stroke={2} /></button>
+      <button type="button" aria-label={c.fit} data-fit><Icon name="fit" size={16} stroke={2} /></button>
+    </div>
+  </div>
+</section>
+
+<script>
+  // The board: x/y is where the world's centre sits relative to the board's centre, z the zoom. Dragging pans (with a
+  // short glide after you let go), Ctrl/⌘ + wheel zooms around the pointer, a sideways trackpad swipe pans, and the
+  // arrow keys, + / − and 0 work while the board has focus. The plain wheel still scrolls the page.
+  // Idle: the board drifts a few pixels and the cursor visits the frames; any touch on the board stops both, and they
+  // stop anyway after 40 s. Reduced motion: still board, cursor parked.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const root of document.querySelectorAll<HTMLElement>('.dc:not([data-bound])')) {
+    root.dataset.bound = '';
+    const board = root.querySelector<HTMLElement>('[data-board]')!, world = root.querySelector<HTMLElement>('[data-world]')!;
+    const pct = root.querySelector<HTMLElement>('[data-pct]')!;
+    const cursor = root.querySelector<HTMLElement>('[data-cursor]')!;
+    const spots = [...root.querySelectorAll<HTMLElement>('[data-spot]')];
+    let x = 0, y = 0, z = 1, bx = 0, by = 0, idle = !reduced, vx = 0, vy = 0, glide = 0;
+    const Z = [0.45, 1.6];
+
+    // Keep at least 160 px of the board's frames on screen, however far it is dragged.
+    const clamp = () => {
+      let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+      for (const el of spots) { a = Math.min(a, el.offsetLeft); b = Math.min(b, el.offsetTop); c = Math.max(c, el.offsetLeft + el.offsetWidth); d = Math.max(d, el.offsetTop + el.offsetHeight); }
+      const hw = board.clientWidth / 2, hh = board.clientHeight / 2, m = 160;
+      x = Math.min(Math.max(x, m - hw - c * z), hw - m - a * z);
+      y = Math.min(Math.max(y, m - hh - d * z), hh - m - b * z);
+    };
+    const apply = () => {
+      clamp();
+      world.style.transform = `translate(${x}px, ${y}px) scale(${z})`;
+      board.style.setProperty('--px', `${x}px`); board.style.setProperty('--py', `${y}px`); board.style.setProperty('--z', String(z));
+      pct.textContent = `${Math.round(z * 100)}%`;
+    };
+    const fit = () => {
+      // Fit frames the core of the board (the rest is found by dragging); narrow boards frame fewer.
+      let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+      const narrow = board.clientWidth < 640;
+      for (const el of world.querySelectorAll<HTMLElement>(narrow ? '[data-core="all"]' : '[data-core]')) {
+        a = Math.min(a, el.offsetLeft); b = Math.min(b, el.offsetTop - 24);
+        c = Math.max(c, el.offsetLeft + el.offsetWidth); d = Math.max(d, el.offsetTop + el.offsetHeight);
+      }
+      // Room at the foot for the zoom bar on wide boards.
+      const left = 0, foot = 72, bw = board.clientWidth - 48, bh = board.clientHeight - foot - 64;
+      // Never smaller than readable: the board can be wider than its window, the rest is a drag away.
+      z = Math.min(Z[1], Math.max(narrow ? 0.72 : 0.92, Math.min(bw / (c - a), bh / (d - b), 1)));
+      bx = x = left / 2 - ((a + c) / 2) * z; by = y = -((b + d) / 2) * z - (foot - 64) / 2;
+      apply();
+    };
+    const zoomAt = (nz: number, px = 0, py = 0) => {
+      nz = Math.min(Z[1], Math.max(Z[0], nz));
+      x = px - (px - x) * (nz / z); y = py - (py - y) * (nz / z); z = nz; bx = x; by = y; apply();
+    };
+    const takeOver = () => { if (!idle) return; idle = false; root.classList.add('is-yours'); spots.forEach((x) => x.classList.remove('is-sel')); };
+
+    // Drag, with a glide after release.
+    let drag: { id: number; lx: number; ly: number; lt: number } | null = null;
+    board.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      takeOver(); cancelAnimationFrame(glide);
+      drag = { id: e.pointerId, lx: e.clientX, ly: e.clientY, lt: e.timeStamp }; vx = vy = 0;
+      board.setPointerCapture(e.pointerId); board.classList.add('is-dragging');
+    });
+    board.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, dt = Math.max(1, e.timeStamp - drag.lt);
+      x += dx; y += dy; vx = (dx / dt) * 16; vy = (dy / dt) * 16; bx = x; by = y;
+      drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = e.timeStamp; apply();
+    });
+    const end = () => {
+      if (!drag) return;
+      drag = null; board.classList.remove('is-dragging');
+      if (reduced) return;
+      const step = () => { vx *= 0.92; vy *= 0.92; x += vx; y += vy; bx = x; by = y; apply(); if (Math.hypot(vx, vy) > 0.3) glide = requestAnimationFrame(step); };
+      glide = requestAnimationFrame(step);
+    };
+    board.addEventListener('pointerup', end); board.addEventListener('pointercancel', end);
+
+    board.addEventListener('wheel', (e) => {
+      const r = board.getBoundingClientRect(), px = e.clientX - r.left - r.width / 2, py = e.clientY - r.top - r.height / 2;
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); takeOver(); zoomAt(z * Math.exp(-e.deltaY * 0.0015), px, py); }
+      else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); takeOver(); x -= e.deltaX; bx = x; apply(); }
+    }, { passive: false });
+    board.addEventListener('keydown', (e) => {
+      const k = e.key, m: Record<string, [number, number]> = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
+      if (m[k]) { x += m[k][0]; y += m[k][1]; bx = x; by = y; apply(); }
+      else if (k === '+' || k === '=') zoomAt(z * 1.2);
+      else if (k === '-') zoomAt(z / 1.2);
+      else if (k === '0') fit();
+      else return;
+      e.preventDefault(); takeOver();
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => { takeOver(); zoomAt(z * (Number(b.dataset.zoom) > 0 ? 1.2 : 1 / 1.2)); }));
+    root.querySelector('[data-fit]')!.addEventListener('click', () => { takeOver(); fit(); });
+
+    // The palette labels show the theme's live colours.
+    const hex = (rgb: string) => '#' + (rgb.match(/[\d.]+/g) ?? []).slice(0, 3).map((n) => Math.round(Number(n)).toString(16).padStart(2, '0')).join('').toUpperCase();
+    root.querySelectorAll<HTMLElement>('[data-chip]').forEach((i) => { i.parentElement!.querySelector('[data-hex]')!.textContent = hex(getComputedStyle(i).backgroundColor); });
+
+    // Idle: the cursor visits a frame every 2.4 s while the board drifts; both stop when you take over, or after 40 s,
+    // and pause while the board is off screen.
+    const park = (i: number) => { const s = spots[i % spots.length]; spots.forEach((x) => x.classList.toggle('is-sel', x === s && idle)); cursor.style.transform = `translate(${s.offsetLeft + s.offsetWidth * 0.62}px, ${s.offsetTop + s.offsetHeight * 0.55}px)`; };
+    let seen = false, hop = 0, t0 = 0, raf = 0;
+    const stopAt = performance.now() + 40000;
+    const loop = (now: number) => {
+      if (!idle || !seen || now > stopAt) { raf = 0; return; }
+      if (!t0) t0 = now;
+      const s = (now - t0) / 1000;
+      x = bx + Math.sin(s * 0.5) * 26; y = by + Math.sin(s * 0.37) * 14; apply();
+      if (s > hop * 2.4) park(hop++);
+      raf = requestAnimationFrame(loop);
+    };
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen && idle && !raf) raf = requestAnimationFrame(loop); }).observe(board);
+
+    fit(); park(0);
+    root.classList.add('is-on');
+    addEventListener('resize', () => { if (idle) fit(); });
+  }
+</script>
+
+<style>
+  /* The section: a heading, then the board in a framed window of its own. */
+  .dc__frame { position: relative; isolation: isolate; height: clamp(460px, 72svh, 700px); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+  .dc__board { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y; background-color: var(--bg-2);
+    background-image: radial-gradient(circle, color-mix(in oklab, var(--fg) 22%, transparent) 1px, transparent 1.5px);
+    background-size: calc(24px * var(--z, 1)) calc(24px * var(--z, 1)); background-position: calc(50% + var(--px, 0px)) calc(50% + var(--py, 0px)); }
+  .dc__board.is-dragging { cursor: grabbing; }
+  .dc__board:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .dc__world { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; will-change: transform; }
+
+  .dc__tools { position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 2px; padding: 4px;
+    border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); pointer-events: auto; }
+  .dc__tools button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--r-xs); background: none; color: var(--fg); cursor: pointer; }
+  @media (max-width: 899px) { .dc__tools button { width: 44px; height: 44px; } } /* touch target */
+  .dc__tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  @media (hover: hover) { .dc__tools button:hover { background: var(--bg-2); } }
+  .dc__tools output { min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* Frames: a name above, a card below, placed in world pixels. */
+  .dc__f, .dc__cm, .dc__note { position: absolute; left: var(--x); top: var(--y); margin: 0; }
+  .dc__f { width: var(--w); }
+  .dc__fn { margin-bottom: 8px; color: var(--muted); font: 500 12px/1 var(--label); letter-spacing: 0.02em; }
+  .dc__fb { padding: 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); box-shadow: 0 24px 48px -32px color-mix(in oklab, var(--fg) 40%, transparent); }
+
+  .dc__type { display: grid; gap: 4px; }
+  .dc__aa { font: 600 7rem/0.9 var(--display); letter-spacing: -0.04em; }
+  .dc__tf { font: 600 1.1rem/1.3 var(--display); }
+  .dc__tw { color: var(--muted); font: 500 12px/1.4 var(--label); }
+
+  .dc__pal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .dc__chip { display: grid; gap: 6px; min-width: 0; }
+  .dc__chip i { aspect-ratio: 3 / 4; border-radius: var(--r-xs); background: var(--c); box-shadow: inset 0 0 0 1px var(--line); }
+  .dc__chip b { font-size: 13px; font-weight: 600; }
+  .dc__chip small { color: var(--muted); font: 500 10px/1 var(--label); }
+
+  .dc__marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .dc__mk { display: grid; justify-items: center; align-content: center; gap: 10px; aspect-ratio: 1; border-radius: var(--r-sm); background: var(--bg-2); font: 600 1.35rem/1 var(--display); letter-spacing: -0.03em; }
+  .dc__mk :global(svg) { color: var(--accent); }
+  .dc__mk--lumen i { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, var(--accent) 0 30%, transparent 32% 52%, var(--accent) 54%); }
+  .dc__mk--orto { font-style: italic; font-weight: 500; }
+  .dc__mk--kiln { font: 600 0.95rem/1 var(--label); letter-spacing: 0.3em; text-transform: uppercase; padding-left: 0.3em; }
+  .dc__mk--kiln i { width: 26px; height: 30px; border: 3px solid var(--accent); border-bottom: 0; border-radius: 13px 13px 0 0; }
+
+  .dc__app { display: grid; gap: 6px; }
+  .dc__al { color: var(--muted); font-size: 13px; }
+  .dc__amt { font: 600 1.9rem/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .dc__chg { color: var(--muted); font: 500 12px/1 var(--label); }
+  .dc__spark { width: 100%; height: 56px; margin: 6px 0; overflow: visible; }
+  .dc__spark path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .dc__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dc__b { display: grid; place-items: center; min-height: 36px; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 13px; font-weight: 600; }
+  .dc__b--solid { border-color: transparent; background: var(--fg); color: var(--bg); }
+
+  .dc__check { display: grid; gap: 12px; margin: 0; list-style: none; }
+  .dc__check li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  .dc__check li.is-done { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+  .dc__box { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1.5px solid var(--line); border-radius: var(--r-xs); }
+  .is-done .dc__box { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+
+  .dc__lay { display: grid; gap: 10px; }
+  .dc__ln { display: block; height: 10px; border-radius: var(--r-xs); background: var(--bg-2); }
+  .dc__ln--nav { height: 8px; margin-bottom: 8px; background: linear-gradient(90deg, var(--fg) 0 14%, transparent 14% 60%, var(--bg-2) 60%); }
+  .dc__ln--h, .dc__ln--h2 { height: 22px; background: color-mix(in oklab, var(--fg) 85%, transparent); }
+  .dc__ln--h { width: 82%; }
+  .dc__ln--h2 { width: 58%; }
+  .dc__ln--cta { width: 34%; height: 26px; margin: 6px 0 10px; border-radius: var(--r-sm); background: var(--accent); }
+  .dc__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dc__cards i { aspect-ratio: 4 / 3; border-radius: var(--r-xs); background: var(--bg-2); }
+
+  .dc__cm { display: flex; gap: 10px; align-items: flex-start; width: 250px; padding: 12px 14px; border-radius: var(--r) var(--r) var(--r) var(--r-xs); background: var(--fg); color: var(--bg); font-size: 14px; line-height: 1.4; }
+  .dc__cm b { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 600 10px/1 var(--label); }
+
+  /* Client notes: paper slips with a strip of tape. */
+  .dc__note { width: 230px; padding: 22px 18px 16px; rotate: var(--rot); border-radius: var(--r-xs); background: var(--paper); color: var(--paper-ink);
+    box-shadow: 0 18px 36px -24px color-mix(in oklab, var(--paper-ink) 55%, transparent); font-size: 15px; line-height: 1.45; }
+  .dc__note::before { content: ""; position: absolute; top: -9px; left: 50%; width: 64px; height: 18px; translate: -50% 0; rotate: -3deg; background: color-mix(in oklab, var(--accent) 45%, transparent); }
+  .dc__note footer { margin-top: 12px; color: color-mix(in oklab, var(--paper-ink) 62%, var(--paper)); font-size: 12px; }
+  .dc__note footer b { color: var(--paper-ink); }
+
+  /* The frame the cursor is on shows a selection box with corner handles, as in a design tool. */
+  .dc__f > .dc__fb, .dc__note { transition: outline-color var(--dur-1) var(--ease-out); outline: 1.5px solid transparent; outline-offset: 5px; }
+  .is-sel > .dc__fb, .dc__note.is-sel { outline-color: var(--accent); }
+  .dc__fb { position: relative; }
+  .dc__fb::after, .dc__note::after { content: ""; position: absolute; inset: -9px; pointer-events: none; opacity: 0; transition: opacity var(--dur-1) var(--ease-out);
+    background: linear-gradient(var(--accent), var(--accent)) left top / 7px 7px no-repeat, linear-gradient(var(--accent), var(--accent)) right top / 7px 7px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) left bottom / 7px 7px no-repeat, linear-gradient(var(--accent), var(--accent)) right bottom / 7px 7px no-repeat; }
+  .is-sel > .dc__fb::after, .dc__note.is-sel::after { opacity: 1; }
+
+  /* The collaborator's cursor, moved in world pixels. */
+  .dc__cursor { position: absolute; left: 0; top: 0; z-index: 2; display: inline-flex; align-items: flex-start; gap: 2px; color: var(--accent); pointer-events: none;
+    transition: transform 1.6s var(--ease-out), opacity var(--dur-1) var(--ease-out); }
+  .dc__cursor :global(svg) { fill: var(--accent); stroke: var(--bg); }
+  .dc__cursor span { margin-top: 16px; padding: 4px 8px; border-radius: 999px 999px 999px var(--r-xs); background: var(--accent); color: var(--accent-ink); font: 600 11px/1.2 var(--text); white-space: nowrap; }
+  .dc.is-yours .dc__cursor { opacity: 0; }
+
+  /* Entrance: the frames settle in one after another once the script has placed the board. */
+  .dc.is-on .dc__f, .dc.is-on .dc__cm, .dc.is-on .dc__note { animation: dc-in 0.9s var(--ease-out) calc(0.15s + var(--i) * 0.07s) backwards; }
+  @keyframes dc-in { from { opacity: 0; translate: 0 18px; } }
+
+  @media (max-width: 900px) { .dc__frame { height: clamp(420px, 64svh, 560px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .dc.is-on .dc__f, .dc.is-on .dc__cm, .dc.is-on .dc__note { animation: none; }
+    .dc__cursor { transition: none; }
+  }
+</style>

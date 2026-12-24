@@ -1,0 +1,8 @@
+---
+import Page from '../layouts/Page.astro';
+import NotFound from '../components/sections/NotFound.astro';
+import { t } from '../content/copy';
+---
+<Page {...t.meta.notFound} path="/404" noindex>
+  <NotFound />
+</Page>

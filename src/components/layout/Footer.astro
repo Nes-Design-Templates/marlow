@@ -1,0 +1,36 @@
+---
+// Footer: the name, the page links, the social icons and the year, on one quiet band.
+import Icon from '../Icon.astro';
+import BrandIcon from '../BrandIcon.astro';
+import Logo from '../Logo.astro';
+import { site } from '../../content/site';
+import { t } from '../../content/copy';
+const f = t.footer;
+const year = new Date().getFullYear();
+const social = site.social.filter((s) => s.href);
+---
+<footer class="ft">
+  <div class="ft__in wrap">
+    <a href="/" class="ft__logo" aria-label={`${site.name}, home`}><Logo /></a>
+    <nav class="ft__nav" aria-label="Footer">
+      {t.nav.links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href="/privacy">{t.privacy.title}</a>
+    </nav>
+    {social.length > 0 && <div class="ft__social">{social.map((s) => <a href={s.href} target="_blank" rel="noopener" aria-label={s.label}><BrandIcon name={s.icon} size={18} /></a>)}</div>}
+  </div>
+  <div class="ft__bar wrap">
+    <span>© {year} {site.name}. {f.rights}</span>
+    <a class="ft__top" href="#top">{f.top}<Icon name="up" size={14} /></a>
+  </div>
+</footer>
+<style>
+  .ft { background: var(--bg-2); border-top: 1px solid var(--line); }
+  .ft__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-block: clamp(32px, 4vw, 48px); }
+  .ft__logo { display: inline-flex; align-items: center; min-height: 32px; }
+  .ft__nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+  .ft__nav a, .ft__top { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; transition: color var(--dur-1); }
+  .ft__social { display: flex; gap: 2px; }
+  .ft__social a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); transition: color var(--dur-1); }
+  @media (hover: hover) { .ft__nav a:hover, .ft__social a:hover, .ft__top:hover { color: var(--accent); } }
+  .ft__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding-block: 8px 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+</style>
